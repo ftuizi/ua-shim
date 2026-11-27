@@ -1,0 +1,9 @@
+# Build output
+/ua-shim
+/ua-shim.exe
+/dist/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

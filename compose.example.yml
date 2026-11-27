@@ -1,0 +1,23 @@
+# Runs ua-shim in front of an OpenAI-compatible gateway and joins the same
+# docker network as the router, so the router reaches it at ua-shim:8899.
+services:
+  ua-shim:
+    image: ghcr.io/ftuizi/ua-shim:latest
+    # or build locally:
+    # build: .
+    container_name: ua-shim
+    restart: unless-stopped
+    environment:
+      UA_SHIM_UPSTREAM: https://api.example.com/v1
+      UA_SHIM_PRESET: codex
+      # UA_SHIM_USER_AGENT: my-agent/1.0   # takes precedence over the preset
+      # UA_SHIM_VERBOSE: "1"
+    ports:
+      - "8899:8899"
+    networks:
+      - router
+
+networks:
+  router:
+    name: router          # must match the network your router container uses
+    external: true
