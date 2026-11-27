@@ -1,10 +1,16 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.22-alpine AS build
+# Build on the machine's own architecture and cross-compile, so a multi-arch
+# build (buildx --platform linux/amd64,linux/arm64) never tries to execute an
+# amd64 toolchain as arm64.
+FROM --platform=$BUILDPLATFORM golang:1.22-alpine AS build
 WORKDIR /src
 COPY go.mod ./
 COPY *.go ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /ua-shim .
+ARG TARGETOS
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /ua-shim .
 
 # scratch keeps the image to just the static binary: no shell, no libc,
 # no package manager. TLS certificates come from the build stage.
